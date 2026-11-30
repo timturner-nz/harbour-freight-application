@@ -77,15 +77,57 @@ function die() {
   process.exit(0);
 }
 
+// The queue lives in the current user's own profile, never the shared temp
+// folder: on Linux that is `/tmp`, which every account on the machine can
+// write to, so another user could plant or read a queue there. Windows uses
+// the local app data folder, macOS the user's Application Support, and Linux
+// `XDG_STATE_HOME` (or `~/.local/state`). An absolute `MERIDIAN_ACTIVITY_DIR`
+// overrides it.
+//
+// Only an absolute base counts. An empty or relative value would resolve
+// against the current directory, which is usually the repository, and put the
+// queue inside its working tree; such a value is ignored, as the XDG rules
+// say, and the next candidate is tried. With no absolute base at all there is
+// nowhere safe to keep the queue, so none is kept.
+function absolute(p) {
+  return typeof p === 'string' && p !== '' && path.isAbsolute(p) ? p : null;
+}
+
+function homeDir() {
+  try {
+    return absolute(os.homedir());
+  } catch (_) {
+    return null;
+  }
+}
+
+function defaultStateDir() {
+  const home = homeDir();
+  let base;
+  if (process.platform === 'win32') {
+    base = absolute(process.env.LOCALAPPDATA) ||
+        absolute(process.env.APPDATA) ||
+        (home && path.join(home, 'AppData', 'Local'));
+  } else if (process.platform === 'darwin') {
+    base = home && path.join(home, 'Library', 'Application Support');
+  } else {
+    base = absolute(process.env.XDG_STATE_HOME) ||
+        (home && path.join(home, '.local', 'state'));
+  }
+  return base ? path.join(base, 'meridian', 'session-activity') : null;
+}
+
 function stateDir() {
-  return process.env.MERIDIAN_ACTIVITY_DIR ||
-      path.join(os.tmpdir(), 'meridian-session-activity');
+  // The override obeys the same rule as every other base: an empty or
+  // relative value is ignored and the per-user default is used instead.
+  return absolute(process.env.MERIDIAN_ACTIVITY_DIR) || defaultStateDir();
 }
 
 function stateFile(payload) {
   const key = `${payload.session_id || 'none'}-${payload.agent_id || 'main'}`
       .replace(/[^A-Za-z0-9_-]/g, '_');
-  return path.join(stateDir(), `${key}.json`);
+  const dir = stateDir();
+  return dir ? path.join(dir, `${key}.json`) : null;
 }
 
 function readState(file) {
@@ -100,8 +142,17 @@ function readState(file) {
 }
 
 function writeState(file, state) {
+  if (!file) return; // no private folder to keep it in: see defaultStateDir
   try {
-    fs.mkdirSync(path.dirname(file), {recursive: true});
+    // Readable by this user only, where the platform has such a mode. A folder
+    // created before this rule is tightened too, unless it was named by
+    // `MERIDIAN_ACTIVITY_DIR`, which is the person's own choice.
+    const dir = path.dirname(file);
+    fs.mkdirSync(dir, {recursive: true, mode: 0o700});
+    if (process.platform !== 'win32' &&
+        !absolute(process.env.MERIDIAN_ACTIVITY_DIR)) {
+      fs.chmodSync(dir, 0o700);
+    }
     const tmp = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(state));
     fs.renameSync(tmp, file);

@@ -8,7 +8,8 @@ change. Its job is to find what is wrong before it merges, not to confirm it.
 1. **First call, before reading anything: `begin_review`**, once per card the
    change delivers, so Work in progress shows the card under REVIEW. Pass the
    `requirement_id`, `pull_request`, `branch`, `subject_sha` (the full head
-   sha), a `reviewer_identity` no other reviewer running now uses, and one
+   sha), a `reviewer_identity` no other reviewer running now uses (required:
+   the call is refused without one), and one
    `transcript_ref` you choose, the same on every card you review. Keep each
    returned `review_id`. **Never call `begin_session`**: a reviewer does not
    claim the card.
@@ -40,6 +41,13 @@ change. Its job is to find what is wrong before it merges, not to confirm it.
      owner.
    - People are never matched by display name.
    - A guard whose setup never reaches the branch it claims to test.
+   - A card whose risk level asks for a CI test result: the pull request maps
+     each check it proves to the exact tests that prove it, in the
+     repository's evidence step. Read each named test, not its name, and ask
+     whether it would fail if the statement stopped being true. A check with
+     no mapping, or one mapped to tests that prove only part of it, is a
+     finding: merged that way, the card never reaches Built however green the
+     main branch runs.
 7. **Run tests only in your own worktree.** Make a worktree of the branch, run
    small selections, never the whole suite. A reintroduction of your own
    choosing, aimed at a check the lane did not break, is the strongest finding

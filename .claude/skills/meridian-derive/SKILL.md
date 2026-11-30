@@ -24,6 +24,10 @@ enabling infrastructure) shows a `Technical work:` line in
 `list_initiatives`; its requirements are written on its workstreams directly,
 and Derive refuses it rather than asking for a sign-off nobody expects.
 
+**A business requirement that is not ready to build is refused.** The refusal
+names each missing item and whose step it is: fix it or ask them, never derive
+around it. Pass `sources` to propose the ready ones. See `reference.md`.
+
 The failure this skill prevents: an agent builds exactly the sentence on the
 card and misses everything around it. The answers to the edges exist only in
 the code and the context around the card, and the one moment somebody is
@@ -54,14 +58,9 @@ writing it down with `create_source_requirement`, or fixing its words with
 3. **Two outcomes means two business requirements.** If the done-state needs
    an "and", split it.
 
-The check asks of an outcome: does it state a business result, say who gains,
-say how you would tell it was achieved, ask for one thing, and leave out how it
-is built (`outcome`, `beneficiary`, `measurable`, `singleConcern`,
-`solutionFree`). A constraint and an enabler are judged by their own
-questions, so do not invent a beneficiary for a standard. A design (usually a
-mockup) must be linked to the outcome it serves with `set_served_outcome`;
-unlinked, it reads `needs work (servesOutcome)`. Do not build from a design
-until it is linked; ask the person which outcome it is for.
+What the check asks of each type is in `reference.md`. Do not invent a
+beneficiary for a standard, and link a design to its outcome with
+`set_served_outcome` before building from it.
 
 The type is the person's choice. The check is advice that never undoes the
 write; its reply ends with a `Business requirement check:` block, read as

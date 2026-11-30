@@ -1024,9 +1024,14 @@ function hostName() {
   }
 }
 
-/** A remote URL without whatever user or token was written into it. */
+/**
+ * A remote URL without whatever user or token was written into it.
+ *
+ * Everything up to the LAST `@` before the path goes: a password may hold an
+ * unencoded `@`, and stopping at the first one would send the rest of it.
+ */
 function safeRemote(remote) {
-  return remote ? String(remote).replace(/\/\/[^/@]*@/, '//') : null;
+  return remote ? String(remote).replace(/\/\/[^/]*@/, '//') : null;
 }
 
 /**
@@ -1515,7 +1520,12 @@ async function main() {
   for (let i = 0; i < n; i++) {
     const args = {
       sha: shas[i],
-      repo_remote: remote,
+      // Never the raw origin: a remote can carry a user name or a token
+      // (`https://user:token@host/...`, `https://token@host/...`), and what is
+      // sent here is stored where everyone in a shared workspace can read it.
+      // Meridian matches repositories without the user part, so nothing is
+      // lost by leaving it out.
+      repo_remote: remote ? safeRemote(remote) : remote,
       output_tokens: share(delta.output, i),
       cache_creation_tokens: share(delta.cacheCreation, i),
       cache_read_tokens: share(delta.cacheRead, i),

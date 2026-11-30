@@ -34,9 +34,14 @@ function git(args, cwd) {
   }
 }
 
-/** `https://user:secret@host/x.git` -> `https://host/x.git`. */
+/**
+ * `https://user:secret@host/x.git` -> `https://host/x.git`.
+ *
+ * Everything up to the LAST `@` before the path goes: a password may hold an
+ * unencoded `@`, and stopping at the first one would send the rest of it.
+ */
 function withoutCredentials(url) {
-  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^@/]*@/i, '$1');
+  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/]*@/i, '$1');
 }
 
 /** Files this branch changes against its upstream base, plus uncommitted. */

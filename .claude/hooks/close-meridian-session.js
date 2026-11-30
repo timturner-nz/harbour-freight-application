@@ -120,14 +120,17 @@ function die() {
   process.exit(0);
 }
 
-// `{session_id: <uuid>}` as `begin_session` prints it. Anchored on the braces
-// and the key so it cannot match a bare uuid appearing anywhere else in a
-// transcript — of which there are many, since every Meridian id is one.
-const SESSION_ID = /\{session_id:\s*([0-9a-fA-F-]{36})\}/g;
+// `Session started  {session_id: <uuid>}` as `begin_session` prints it, and
+// nothing else. Anchored on the reply's opening words as well as the braces
+// and the key: `list_open_sessions`, `end_session` and other tools print
+// `{session_id: <uuid>}` for OTHER agents' sessions, and ending those would
+// show live work as finished. Only a session this agent began is closed here.
+const SESSION_ID = /Session started\s+\{session_id:\s*([0-9a-fA-F-]{36})\}/g;
 
-// `{review_id: <uuid>}` as `begin_review` prints it. Anchored the same way and
-// for the same reason.
-const REVIEW_ID = /\{review_id:\s*([0-9a-fA-F-]{36})\}/g;
+// `Review opened  {review_id: <uuid>}` as `begin_review` prints it. Anchored
+// the same way and for the same reason: `list_reviews` and `end_review` print
+// `{review_id: <uuid>}` for reviews this agent did not open.
+const REVIEW_ID = /Review opened\s+\{review_id:\s*([0-9a-fA-F-]{36})\}/g;
 
 /**
  * Every Meridian session id the transcript mentions, oldest first.

@@ -14,6 +14,15 @@ exist only in the code and the context around the card.
 
 ## The business requirement check
 
+The check asks of an outcome: does it state a business result, say who gains,
+say how you would tell it was achieved, ask for one thing, and leave out how it
+is built (`outcome`, `beneficiary`, `measurable`, `singleConcern`,
+`solutionFree`). A constraint and an enabler are judged by their own
+questions, so do not invent a beneficiary for a standard. A design (usually a
+mockup) must be linked to the outcome it serves with `set_served_outcome`;
+unlinked, it reads `needs work (servesOutcome)`. Do not build from a design
+until it is linked; ask the person which outcome it is for.
+
 The check's questions for an outcome are `outcome` (does it state a business
 result), `beneficiary` (who gains), `measurable` (how you would tell it was
 achieved), `singleConcern` (one thing) and `solutionFree` (leaves out how it is
@@ -88,3 +97,19 @@ starting `Business requirement check:` (for example
 `Business requirement check: needs work, as an outcome requirement.`, naming
 each unmet question and a suggested rewording that is not applied). The check
 is advice and never refuses or undoes the write.
+
+## A business requirement that is not ready to build
+
+Where an ecosystem's ready-to-build rules are set to Refuse, Derive,
+`propose_derived_requirements`, `set_requirement_coverage`, the link answer of
+`answer_business_need_asks` and `cover_qa_gap` with how=new_requirement refuse
+a business requirement until it names an owner and an author, someone is named
+as QA, its risk level is set, and its validation checks meet that level. The
+reply names each missing item and whose step it is. Fix what you may, or ask
+that person; never word a card around the gap. `propose_derived_requirements`
+takes `sources` to propose just the ones that are ready.
+
+Under Warn the same list comes back and the step goes ahead. Ruling a business
+requirement out is never refused. A bug in `cover_qa_gap` is held like new work
+unless something was built from the business requirement: a build requirement
+already answers it, or `parent` names the one the bug was raised against.

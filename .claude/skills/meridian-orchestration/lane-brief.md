@@ -47,6 +47,13 @@ well; this file is the order a lane does them in.
    it. Prove any guard you add by reintroduction: name the test you expect to
    fail, break the code, see that test fail, and restore the file from a saved
    copy, never by checking it out, which drops uncommitted work.
+   **When the card's risk level says Built needs a CI test result**, your own
+   evidence cannot move it: only the repository's pipeline can, and it reports
+   only the checks its evidence step maps to tests. So in the same pull
+   request, for each check your tests prove, add that mapping: the check's id
+   and the exact tests that would fail if its statement stopped being true. A
+   green run is not a mapping. A check no test proves stays off it and is named
+   in your report as needing a test or a person.
 9. **Before the pull request, answer a closing checklist** in your report: each
    edge case on the card and each standing rule your brief names, one line each,
    marked met or not met, with where. "Partly" is not met. Fix what is not met,
